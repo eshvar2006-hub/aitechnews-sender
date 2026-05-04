@@ -1,0 +1,346 @@
+{
+  "name": "AI Tech News Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "564b016b-314f-4c65-9e52-a3ce5bb99866",
+      "name": "Daily at 8 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        240,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Read the latest tech news from RSS feeds and provide a summary of the top 5 stories with headlines and brief descriptions.",
+        "options": {
+          "systemMessage": "You are a tech news analyst. Use the RSS Feed Reader tool to fetch the latest technology news. Provide clear, concise summaries of the top stories. Format your response as a numbered list with headlines and summaries."
+        }
+      },
+      "id": "2a26a545-b98f-4872-9b3a-cbab627d5d69",
+      "name": "Tech News Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        464,
+        544
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "sendTo": "eshvar2006@gmail.com",
+        "subject": "=Daily Tech News Digest - {{ $now.toFormat(\"MMMM d, yyyy\") }}",
+        "message": "=<h1>Your Daily Tech News Summary</h1>\n<p>Here are today's top technology stories:</p>\n<pre style=\"white-space: pre-wrap; font-family: Arial, sans-serif; line-height: 1.6;\">{{ $(\"Tech News Agent\").item.json.output }}</pre>\n<hr>\n<p style=\"color: #666; font-size: 12px;\">This email was sent automatically by your AI Tech News Agent</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "5db5e3cc-d429-400c-b8c5-3fb366973e39",
+      "name": "Send Daily Tech News Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        816,
+        560
+      ],
+      "webhookId": "87d2144e-fbe0-413a-8dcb-7471988c4587",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "HNj2NL0Z3pkKrcuE",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "faa7bf2c-c481-42ec-a152-e47212c98d90",
+      "name": "Gemini Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        768
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bs7bqaP08hNZjcxW",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://techcrunch.com/feed/",
+        "options": {}
+      },
+      "id": "7c8f4bb0-5047-4f41-84d2-3190580ef0c8",
+      "name": "RSS Feed Reader",
+      "type": "n8n-nodes-base.rssFeedReadTool",
+      "typeVersion": 1.2,
+      "position": [
+        608,
+        768
+      ]
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Tech News Daily - AI Powered</title>\n    <style>\n        * {\n            margin: 0;\n            padding: 0;\n            box-sizing: border-box;\n        }\n        \n        body {\n            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;\n            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);\n            background-size: 400% 400%;\n            animation: gradientShift 15s ease infinite;\n            min-height: 100vh;\n            color: #fff;\n        }\n        \n        @keyframes gradientShift {\n            0% { background-position: 0% 50%; }\n            50% { background-position: 100% 50%; }\n            100% { background-position: 0% 50%; }\n        }\n        \n        .container {\n            max-width: 1200px;\n            margin: 0 auto;\n            padding: 20px;\n        }\n        \n        header {\n            text-align: center;\n            padding: 60px 20px;\n            background: rgba(255, 255, 255, 0.1);\n            backdrop-filter: blur(10px);\n            border-radius: 30px;\n            margin-bottom: 40px;\n            border: 1px solid rgba(255, 255, 255, 0.2);\n            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);\n        }\n        \n        h1 {\n            font-size: 3.5em;\n            font-weight: 800;\n            background: linear-gradient(45deg, #fff, #a8edea, #fed6e3);\n            -webkit-background-clip: text;\n            -webkit-text-fill-color: transparent;\n            background-clip: text;\n            margin-bottom: 15px;\n            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);\n        }\n        \n        .subtitle {\n            font-size: 1.3em;\n            color: rgba(255, 255, 255, 0.9);\n            font-weight: 300;\n        }\n        \n        .date-badge {\n            display: inline-block;\n            background: rgba(255, 255, 255, 0.2);\n            padding: 10px 25px;\n            border-radius: 50px;\n            margin-top: 20px;\n            font-weight: 600;\n            border: 1px solid rgba(255, 255, 255, 0.3);\n        }\n        \n        .email-subscription {\n            max-width: 600px;\n            margin: 40px auto;\n            background: rgba(255, 255, 255, 0.15);\n            backdrop-filter: blur(10px);\n            border-radius: 20px;\n            padding: 40px;\n            border: 1px solid rgba(255, 255, 255, 0.2);\n            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);\n        }\n        \n        .email-subscription h2 {\n            font-size: 2em;\n            margin-bottom: 15px;\n            text-align: center;\n        }\n        \n        .email-subscription p {\n            text-align: center;\n            margin-bottom: 25px;\n            opacity: 0.9;\n        }\n        \n        .email-form {\n            display: flex;\n            gap: 10px;\n            flex-wrap: wrap;\n        }\n        \n        .email-input {\n            flex: 1;\n            min-width: 250px;\n            padding: 15px 20px;\n            border: 2px solid rgba(255, 255, 255, 0.3);\n            border-radius: 50px;\n            background: rgba(255, 255, 255, 0.2);\n            color: #fff;\n            font-size: 1em;\n            outline: none;\n            transition: all 0.3s ease;\n        }\n        \n        .email-input::placeholder {\n            color: rgba(255, 255, 255, 0.7);\n        }\n        \n        .email-input:focus {\n            background: rgba(255, 255, 255, 0.3);\n            border-color: rgba(255, 255, 255, 0.5);\n        }\n        \n        .subscribe-btn {\n            padding: 15px 40px;\n            background: linear-gradient(45deg, #667eea, #764ba2);\n            color: white;\n            border: none;\n            border-radius: 50px;\n            font-size: 1em;\n            font-weight: 600;\n            cursor: pointer;\n            transition: all 0.3s ease;\n            border: 2px solid rgba(255, 255, 255, 0.3);\n        }\n        \n        .subscribe-btn:hover {\n            background: linear-gradient(45deg, #764ba2, #667eea);\n            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);\n            transform: translateY(-2px);\n        }\n        \n        .subscribe-btn:active {\n            transform: translateY(0);\n        }\n        \n        #subscribeMessage {\n            margin-top: 15px;\n            text-align: center;\n            font-weight: 600;\n            padding: 10px;\n            border-radius: 10px;\n            display: none;\n        }\n        \n        #subscribeMessage.success {\n            background: rgba(76, 175, 80, 0.3);\n            border: 1px solid rgba(76, 175, 80, 0.5);\n        }\n        \n        #subscribeMessage.error {\n            background: rgba(244, 67, 54, 0.3);\n            border: 1px solid rgba(244, 67, 54, 0.5);\n        }\n        \n        .news-grid {\n            display: grid;\n            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));\n            gap: 30px;\n            margin-top: 40px;\n        }\n        \n        .news-card {\n            background: rgba(255, 255, 255, 0.15);\n            backdrop-filter: blur(10px);\n            border-radius: 20px;\n            overflow: hidden;\n            border: 1px solid rgba(255, 255, 255, 0.2);\n            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);\n            transition: transform 0.3s ease, box-shadow 0.3s ease;\n        }\n        \n        .news-card:hover {\n            transform: translateY(-10px);\n            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);\n        }\n        \n        .news-image {\n            width: 100%;\n            height: 220px;\n            object-fit: cover;\n            border-bottom: 2px solid rgba(255, 255, 255, 0.3);\n        }\n        \n        .news-content {\n            padding: 25px;\n        }\n        \n        .news-title {\n            font-size: 1.4em;\n            font-weight: 700;\n            margin-bottom: 15px;\n            color: #fff;\n            line-height: 1.4;\n        }\n        \n        .news-description {\n            font-size: 1em;\n            line-height: 1.7;\n            color: rgba(255, 255, 255, 0.85);\n            margin-bottom: 15px;\n        }\n        \n        .news-meta {\n            display: flex;\n            justify-content: space-between;\n            align-items: center;\n            margin-top: 20px;\n            padding-top: 15px;\n            border-top: 1px solid rgba(255, 255, 255, 0.2);\n        }\n        \n        .read-more {\n            background: linear-gradient(45deg, #667eea, #764ba2);\n            color: white;\n            padding: 10px 20px;\n            border-radius: 25px;\n            text-decoration: none;\n            font-weight: 600;\n            transition: all 0.3s ease;\n            border: 1px solid rgba(255, 255, 255, 0.3);\n        }\n        \n        .read-more:hover {\n            background: linear-gradient(45deg, #764ba2, #667eea);\n            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);\n        }\n        \n        footer {\n            text-align: center;\n            padding: 40px 20px;\n            margin-top: 60px;\n            background: rgba(255, 255, 255, 0.1);\n            backdrop-filter: blur(10px);\n            border-radius: 20px;\n            border: 1px solid rgba(255, 255, 255, 0.2);\n        }\n        \n        .ai-badge {\n            display: inline-block;\n            background: linear-gradient(45deg, #f093fb, #f5576c);\n            padding: 8px 20px;\n            border-radius: 20px;\n            font-size: 0.9em;\n            font-weight: 600;\n            margin-top: 10px;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <header>\n            <h1>🚀 Tech News Daily</h1>\n            <p class=\"subtitle\">AI-Powered Technology News Digest</p>\n            <div class=\"date-badge\">{{ $now.toFormat(\"MMMM d, yyyy\") }}</div>\n        </header>\n        \n        <div class=\"email-subscription\">\n            <h2>📧 Get Daily Tech News</h2>\n            <p>Subscribe to receive the latest tech news summary directly in your inbox every day!</p>\n            <form class=\"email-form\" id=\"subscribeForm\">\n                <input type=\"email\" class=\"email-input\" id=\"emailInput\" placeholder=\"Enter your email address\" required>\n                <button type=\"submit\" class=\"subscribe-btn\">Subscribe Now</button>\n            </form>\n            <div id=\"subscribeMessage\"></div>\n        </div>\n        \n        <div class=\"news-grid\">\n            {{ $(\"Fetch RSS News\").all().slice(0, 6).map(item => `\n            <div class=\"news-card\">\n                <img src=\"${item.json.enclosure?.url || 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&h=400&fit=crop'}\" alt=\"${item.json.title}\" class=\"news-image\" onerror=\"this.src='https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&h=400&fit=crop'\">\n                <div class=\"news-content\">\n                    <h2 class=\"news-title\">${item.json.title}</h2>\n                    <p class=\"news-description\">${item.json.description?.substring(0, 150) || 'Read the full article for more details.'}...</p>\n                    <div class=\"news-meta\">\n                        <span>🚀 Tech News</span>\n                        <a href=\"${item.json.link}\" target=\"_blank\" class=\"read-more\">Read More →</a>\n                    </div>\n                </div>\n            </div>\n            `).join('') }}\n        </div>\n        \n        <footer>\n            <p>Powered by AI Technology</p>\n            <div class=\"ai-badge\">✨ Generated with Gemini AI</div>\n            <p style=\"margin-top: 20px; opacity: 0.8; font-size: 0.9em;\">Updated {{ $now.toFormat(\"h:mm a\") }}</p>\n        </footer>\n    </div>\n    \n    <script>\n        document.getElementById(\"subscribeForm\").addEventListener(\"submit\", async function(e) {\n            e.preventDefault();\n            const email = document.getElementById(\"emailInput\").value;\n            const messageDiv = document.getElementById(\"subscribeMessage\");\n            const submitBtn = e.target.querySelector(\".subscribe-btn\");\n            \n            submitBtn.disabled = true;\n            submitBtn.textContent = \"Subscribing...\";\n            \n            try {\n                const response = await fetch(window.location.origin + window.location.pathname + \"?email=\" + encodeURIComponent(email), {\n                    method: \"POST\"\n                });\n                \n                if (response.ok) {\n                    messageDiv.textContent = \"✅ Success! Check your email for today's tech news!\";\n                    messageDiv.className = \"success\";\n                    messageDiv.style.display = \"block\";\n                    document.getElementById(\"emailInput\").value = \"\";\n                } else {\n                    throw new Error(\"Subscription failed\");\n                }\n            } catch (error) {\n                messageDiv.textContent = \"❌ Something went wrong. Please try again.\";\n                messageDiv.className = \"error\";\n                messageDiv.style.display = \"block\";\n            } finally {\n                submitBtn.disabled = false;\n                submitBtn.textContent = \"Subscribe Now\";\n                setTimeout(() => {\n                    messageDiv.style.display = \"none\";\n                }, 5000);\n            }\n        });\n    </script>\n</body>\n</html>"
+      },
+      "id": "54bd4845-b013-48a7-93da-831cd3356d0e",
+      "name": "Generate Futuristic Webpage",
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        688,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "81478c6e-3ae7-4fbf-a3d0-38b5d4f40b21",
+      "name": "Respond with Webpage",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        912,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $(\"Webhook POST (Email Subscribe)\").item.json.query.email }}",
+        "subject": "=Daily Tech News Digest - {{ $now.toFormat(\"MMMM d, yyyy\") }}",
+        "message": "=<h1>Your Daily Tech News Summary</h1>\n<p>Here are today's top technology stories:</p>\n<pre style=\"white-space: pre-wrap; font-family: Arial, sans-serif; line-height: 1.6;\">{{ $(\"Tech News Agent\").item.json.output }}</pre>\n<hr>\n<p style=\"color: #666; font-size: 12px;\">This email was sent automatically by your AI Tech News Agent</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "8d1a19ef-45b3-40ca-aa54-2f8df2003788",
+      "name": "Send Email to Subscriber",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        816,
+        752
+      ],
+      "webhookId": "a04a83b1-d1be-4d9b-9438-00a958b11412",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "HNj2NL0Z3pkKrcuE",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"success\": true, \"message\": \"Email sent successfully!\" } }}",
+        "options": {}
+      },
+      "id": "b1e8df3d-e4e7-432d-9c17-64503ca0c779",
+      "name": "Respond Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1040,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://techcrunch.com/feed/",
+        "options": {}
+      },
+      "id": "a891ee1c-397f-4451-89dc-133fb64d4a34",
+      "name": "Fetch RSS News",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        976
+      ]
+    },
+    {
+      "parameters": {
+        "path": "tech-news",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d3997a3a-1e6e-47b8-9bef-974de42b1c56",
+      "name": "Webhook GET (Display Page)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        976
+      ],
+      "webhookId": "27d1d40e-7edc-4f7a-94c0-4dd6746090ee"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tech-news",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "92306846-dc8b-4a4d-a17f-696d9b84267d",
+      "name": "Webhook POST (Email Subscribe)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        560
+      ],
+      "webhookId": "e2d90a53-6e09-49b7-a87c-3fce2e81198a"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily at 8 AM": {
+      "main": [
+        [
+          {
+            "node": "Tech News Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tech News Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Daily Tech News Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Email to Subscriber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Tech News Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Feed Reader": {
+      "ai_tool": [
+        [
+          {
+            "node": "Tech News Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Futuristic Webpage": {
+      "main": [
+        [
+          {
+            "node": "Respond with Webpage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email to Subscriber": {
+      "main": [
+        [
+          {
+            "node": "Respond Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch RSS News": {
+      "main": [
+        [
+          {
+            "node": "Generate Futuristic Webpage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook GET (Display Page)": {
+      "main": [
+        [
+          {
+            "node": "Fetch RSS News",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook POST (Email Subscribe)": {
+      "main": [
+        [
+          {
+            "node": "Tech News Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "baefd49b-561e-4bf5-a5c8-806d3aed4b66",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "66aafbdf1e259a9429249319407bb06d12cd6bcc04e1f7d43ec3270c98570acc"
+  },
+  "id": "oixubKFhmZ6DTRIq",
+  "tags": []
+}
